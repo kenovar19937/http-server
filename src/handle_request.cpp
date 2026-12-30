@@ -6,14 +6,14 @@
 
 namespace {
 std::string HandleGet(const std::string& target) {
-  std::ifstream file{target};
+  std::ifstream file{"data/" + target};
   std::string result;
   file >> result;
   return result;
 }
 
 void HandlePost(const std::string& target, const std::string& body) {
-  std::ofstream file{target, std::ios::app};
+  std::ofstream file{"data/" + target, std::ios::app};
 
   if (!file) {
     throw std::runtime_error("HandlePost failed");

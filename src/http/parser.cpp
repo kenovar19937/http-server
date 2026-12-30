@@ -116,6 +116,9 @@ Parser::Status Parser::Parse(std::string_view new_data) {
   if (error_) {
     return Status::kError;
   }
+  if (new_data.size() > kMaxBodySize) {
+    return UpdateError(ErrorCode::kBodyTooLong);
+  }
   buffer_ += new_data;
 
   if (state_ == State::kRequestLine) {
