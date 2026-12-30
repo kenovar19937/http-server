@@ -8,7 +8,7 @@
 #include "handle_request.h"
 #include "socket.h"
 
-// 
+//
 int main() {
   constexpr std::string kPort = "2000";
 
@@ -33,7 +33,9 @@ int main() {
         if (connections[i].IsReadable()) {
           const auto request = connections[i].HandleRead();
           if (request.has_value()) {
-            connections[i].HandleResponse(HandleRequest(request.value()));
+            ResponseResult result = HandleRequest(request.value());
+            connections[i].HandleResponse(result.response,
+                                          result.close_after_reply);
           }
         }
         if (connections[i].IsWritable()) {
