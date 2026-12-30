@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <charconv>
-#include <system_error>  // для чего
+#include <system_error>
 
 namespace http {
 namespace {
@@ -167,7 +167,6 @@ Parser::Status Parser::Parse(std::string_view new_data) {
   return Status::kDone;
 }
 
-// переделать на поиск по ' ' а потом "\r\n"
 Parser::Status Parser::ParseRequestLine() {
   const auto line_end_pos{buffer_.find("\r\n")};
   if (line_end_pos == std::string::npos) {

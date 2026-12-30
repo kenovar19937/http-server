@@ -33,18 +33,15 @@ std::optional<http::Request> Connection::ProcessData(std::string_view data) {
 
       const auto error = ValidateRequest(request);
       if (error) {
-        output_buffer_ =
-            SerializeResponse(MakeErrorResponse(ToStatusCode(error.value())));
-        close_after_reply_ = true;
+        HandleResponse(MakeErrorResponse(ToStatusCode(error.value())), true);
         return std::nullopt;
       }
 
       return request;
     }
     case http::Parser::Status::kError:
-      output_buffer_ = SerializeResponse(
-          MakeErrorResponse(ToStatusCode(parser_.Error().value())));
-      close_after_reply_ = true;
+      HandleResponse(MakeErrorResponse(ToStatusCode(parser_.Error().value())),
+                     true);
       return std::nullopt;
     case http::Parser::Status::kNeedMoreData:
       return std::nullopt;
@@ -67,8 +64,15 @@ void Connection::HandleWrite() noexcept {
   }
 }
 
+// переделать
 void Connection::HandleResponse(const http::Response& response,
                                 bool close_after_reply) {
-  output_buffer_ = SerializeResponse(response);
+  http::Response prepered = response;
   close_after_reply_ = close_after_reply;
+  if (close_after_reply) {
+    prepered.headers.Add(http::Field{.name = "Connection", .value = "close"});
+  } else {
+    prepered.headers.Add(http::Field{.name = "Connection", .value = "open"});
+  }
+  output_buffer_ = SerializeResponse(prepered);
 }
