@@ -1,0 +1,8 @@
+/build/
+.vscode
+*.o
+*.d
+*.exe
+*.out
+.DS_Stroe
+*.dSYM/
