@@ -4,7 +4,7 @@
 #include "http/serialize_response.h"
 
 std::optional<http::Request> Connection::HandleRead() noexcept {
-  if (closed_ || close_after_reply_ || !IsWritable()) {
+  if (closed_ || close_after_reply_ || !IsReadable()) {
     return std::nullopt;
   }
 
@@ -53,7 +53,7 @@ std::optional<http::Request> Connection::ProcessData(std::string_view data) {
 }
 
 void Connection::HandleWrite() noexcept {
-  if (closed_) {
+  if (closed_ || !IsWritable()) {
     return;
   }
   try {
