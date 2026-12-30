@@ -4,6 +4,11 @@
 #include "http/request.h"
 #include "http/response.h"
 
-http::Response HandleRequest(const http::Request& request);
+struct ResponseResult {
+  http::Response response;
+  bool close_after_reply{true};
+};
+
+ResponseResult HandleRequest(const http::Request& request);
 
 #endif

@@ -24,28 +24,36 @@ void HandlePost(const std::string& target, const std::string& body) {
 
 }  // namespace
 
-http::Response HandleRequest(const http::Request& request) {
-  http::Response response;
+ResponseResult HandleRequest(const http::Request& request) {
+  ResponseResult result;
 
-  response.version = request.version;
+  result.response.version = request.version;
   try {
     switch (request.method) {
       case http::Method::kGet:
-        response.body = HandleGet(request.target);
-        response.status_code = http::StatusCode::kOk;
+        result.response.body = HandleGet(request.target);
+        result.response.status_code = http::StatusCode::kOk;
+        result.close_after_reply = false;
         break;
       case http::Method::kPost:
         HandlePost(request.target, request.body);
-        response.status_code = http::StatusCode::kCreated;
+        result.response.status_code = http::StatusCode::kCreated;
+        result.close_after_reply = false;
         break;
       case http::Method::kHead:
       case http::Method::kUnknown:
-        response.status_code = http::StatusCode::kBadRequest;
+        result.response.status_code = http::StatusCode::kBadRequest;
+        result.close_after_reply = true;
         break;
     }
   } catch (...) {
-    response.status_code = http::StatusCode::kInternalServerError;
+    result.response.status_code = http::StatusCode::kInternalServerError;
+    result.close_after_reply = true;
   }
 
-  return response;
+  if (request.version == http::Version::k1_0) {
+    result.close_after_reply = true;
+  }
+
+  return result;
 }

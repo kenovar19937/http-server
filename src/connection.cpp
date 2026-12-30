@@ -4,7 +4,7 @@
 #include "http/serialize_response.h"
 
 std::optional<http::Request> Connection::HandleRead() noexcept {
-  if (closed_ || close_after_reply_) {
+  if (closed_ || close_after_reply_ || !IsWritable()) {
     return std::nullopt;
   }
 
@@ -58,7 +58,7 @@ void Connection::HandleWrite() noexcept {
   }
   try {
     closed_ = !socket_.Send(output_buffer_);
-    
+
     if (output_buffer_.empty() && close_after_reply_) {
       closed_ = true;
     }
@@ -67,7 +67,8 @@ void Connection::HandleWrite() noexcept {
   }
 }
 
-void Connection::HandleResponse(const http::Response& response) {
+void Connection::HandleResponse(const http::Response& response,
+                                bool close_after_reply) {
   output_buffer_ = SerializeResponse(response);
-  close_after_reply_ = true;
+  close_after_reply_ = close_after_reply;
 }

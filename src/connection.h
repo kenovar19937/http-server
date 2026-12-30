@@ -27,7 +27,7 @@ class Connection {
 
   void HandleWrite() noexcept;
 
-  void HandleResponse(const http::Response& response);
+  void HandleResponse(const http::Response& response, bool close_after_reply);
 
   [[nodiscard]] bool IsClosed() const noexcept { return closed_; }
 
