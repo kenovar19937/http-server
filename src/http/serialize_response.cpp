@@ -58,7 +58,7 @@ std::string SerializeResponse(const Response& response) {
   serialized_response += StatusToString(response.status_code);
   serialized_response += "\r\n";
 
-  for (const auto& field : response.headers.All()) {
+  for (const auto& field : response.headers.Fields()) {
     serialized_response += field.name;
     serialized_response += ": ";
     serialized_response += field.value;

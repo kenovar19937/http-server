@@ -42,7 +42,7 @@ bool IsVersion(std::string_view value) {
 
 [[nodiscard]] std::optional<std::size_t> ParseContentLength(
     const Headers& headers) {
-  const auto content_lengths{headers.FindAll("Content-length")};
+  const auto content_lengths{headers.FindAllValues("Content-length")};
   if (content_lengths.size() > 1) {
     return std::nullopt;
   }
@@ -98,7 +98,7 @@ bool IsVersion(std::string_view value) {
 
 [[nodiscard]] std::optional<Parser::ErrorCode> Validate(
     const Request& request) {
-  const auto hosts = request.headers.FindAll("host");
+  const auto hosts = request.headers.FindAllValues("host");
 
   if (hosts.size() > 1) {
     return Parser::ErrorCode::kMultipleHost;
@@ -263,8 +263,7 @@ Parser::Status Parser::ParseHeaders() {
       return UpdateError(ErrorCode::kInvalidHeader);
     }
 
-    request_.headers.Add(
-        {.name = std::string{name}, .value = std::string{value}});
+    request_.headers.Add(std::string{name}, std::string{value});
     buffer_.erase(0, header_end_pos + 2);
   }
 }

@@ -39,8 +39,8 @@ Response MakeErrorResponse(StatusCode error_code) {
   response.version = Version::k1_1;
   response.status_code = error_code;
 
-  response.headers.Add(Field{.name = "Connection", .value = "close"});
-  response.headers.Add(Field{.name = "Content-Length", .value = "0"});
+  response.headers.Add("Connection", "close");
+  response.headers.Add("Content-Length", "0");
 
   return response;
 }

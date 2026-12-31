@@ -1,7 +1,6 @@
 #ifndef HTTP_HEADERS_H_
 #define HTTP_HEADERS_H_
 
-#include <cctype>
 #include <cstddef>
 #include <string>
 #include <string_view>
@@ -17,16 +16,20 @@ struct Field {
 
 class Headers {
  public:
-  void Add(Field&& field) { headers_.push_back(std::move(field)); }
+  void Add(Field field) { fields_.push_back(std::move(field)); }
 
-  void Add(const Field& field) { headers_.push_back(field); }
+  void Add(std::string name, std::string value) {
+    fields_.push_back(
+        Field{.name = std::move(name), .value = std::move(value)});
+  }
 
-  [[nodiscard]] size_t Size() const { return headers_.size(); }
+  [[nodiscard]] std::size_t Size() const { return fields_.size(); }
 
-  [[nodiscard]] std::vector<std::string> FindAll(std::string_view name) const {
+  [[nodiscard]] std::vector<std::string> FindAllValues(
+      std::string_view name) const {
     std::vector<std::string> values;
-    for (const auto& field : headers_) {
-      if (NameEquals(name, field.name)) {
+    for (const auto& field : fields_) {
+      if (IsSameName(name, field.name)) {
         values.push_back(field.value);
       }
     }
@@ -34,18 +37,26 @@ class Headers {
     return values;
   }
 
-  [[nodiscard]] const std::vector<Field>& All() const noexcept {
-    return headers_;
+  [[nodiscard]] const std::vector<Field>& Fields() const noexcept {
+    return fields_;
   }
 
  private:
-  static bool NameEquals(std::string_view name1, std::string_view name2) {
+  [[nodiscard]] static char ToLowerLatin(char letter) {
+    if (letter >= 'A' && letter <= 'Z') {
+      return static_cast<char>(letter + 'a' - 'A');
+    }
+    return letter;
+  }
+
+  // сделать без std::tolower
+  static bool IsSameName(std::string_view name1, std::string_view name2) {
     if (name1.size() != name2.size()) {
       return false;
     }
 
-    for (size_t i = 0; i < name1.size(); i++) {
-      if (std::tolower(name1[i]) != std::tolower(name2[i])) {
+    for (std::size_t i = 0; i < name1.size(); i++) {
+      if (ToLowerLatin(name1[i]) != ToLowerLatin(name2[i])) {
         return false;
       }
     }
@@ -53,7 +64,7 @@ class Headers {
     return true;
   }
 
-  std::vector<Field> headers_;
+  std::vector<Field> fields_;
 };
 
 }  // namespace http
