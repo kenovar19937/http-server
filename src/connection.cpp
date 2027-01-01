@@ -1,9 +1,12 @@
 #include "connection.h"
 
+#include <iostream>
+#include <system_error>
+
 #include "http/error_response.h"
 #include "http/serialize_response.h"
 
-std::optional<http::Request> Connection::HandleRead() noexcept {
+std::optional<http::Request> Connection::HandleRead() {
   if (closed_ || close_after_reply_ || !IsReadable()) {
     return std::nullopt;
   }
@@ -20,9 +23,11 @@ std::optional<http::Request> Connection::HandleRead() noexcept {
       return ProcessData(data.value());
     }
 
-  } catch (...) {  // доработать исключения
+  } catch (const std::runtime_error& error) {
+    std::cout << error.what() << '\n';
+    closed_ = true;
   }
-  closed_ = true;
+
   return std::nullopt;
 }
 
@@ -49,23 +54,24 @@ std::optional<http::Request> Connection::ProcessData(std::string_view data) {
   return std::nullopt;
 }
 
-void Connection::HandleWrite() noexcept {
+void Connection::HandleWrite() {
   if (closed_ || !IsWritable()) {
     return;
   }
   try {
     bytes_sent_ +=
-        socket_.Send(std::string_view{output_buffer_.substr(bytes_sent_)});
+        socket_.Send(std::string_view{output_buffer_}.substr(bytes_sent_));
 
     if (output_buffer_.size() == bytes_sent_) {
       output_buffer_.clear();
       bytes_sent_ = 0;
-      
+
       if (close_after_reply_) {
         closed_ = true;
       }
     }
-  } catch (...) {  // доработать исключения
+  } catch (const std::system_error& error) {
+    std::cout << error.what() << '\n';
     closed_ = true;
   }
 }

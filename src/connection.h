@@ -20,9 +20,9 @@ class Connection {
       : socket_{std::move(connection.socket)},
         addres_{std::move(connection.addr_string)} {}
 
-  [[nodiscard]] std::optional<http::Request> HandleRead() noexcept;
+  [[nodiscard]] std::optional<http::Request> HandleRead();
 
-  void HandleWrite() noexcept;
+  void HandleWrite();
 
   void HandleResponse(http::Response response, bool close_after_reply);
 
