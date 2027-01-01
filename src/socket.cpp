@@ -46,23 +46,18 @@ std::string AddrToString(const sockaddr_storage& addr_storage) {
 }
 }  // namespace
 
-bool Socket::Send(std::string& message) const {
+std::size_t Socket::Send(std::string_view message) const {
   ssize_t bytes_sent =
       send(socket_fd_, message.data(), message.size(), MSG_NOSIGNAL);
   if (bytes_sent < 0) {
     const int error = errno;
     if (error == EINTR || error == EAGAIN || error == EWOULDBLOCK) {
-      return true;
+      return 0;
     }
     throw std::system_error(error, std::generic_category(), "send failed");
   }
 
-  if (bytes_sent == 0) {
-    return false;
-  }
-
-  message.erase(0, bytes_sent);
-  return true;
+  return static_cast<std::size_t>(bytes_sent);
 }
 
 [[nodiscard]] std::optional<std::string> Socket::Receive() const {
@@ -81,7 +76,7 @@ bool Socket::Send(std::string& message) const {
     return std::nullopt;
   }
 
-  return std::string(buffer.data(), static_cast<size_t>(bytes_received));
+  return std::string(buffer.data(), static_cast<std::size_t>(bytes_received));
 }
 
 std::optional<AcceptedConnection> Socket::Accept(const Socket& listen_socket) {

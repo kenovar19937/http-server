@@ -25,7 +25,7 @@ int main() {
         std::cout << "connect: " << result->addr_string << '\n';
         connections.emplace_back(std::move(result.value()));
       }
-      for (size_t i{}; i < connections.size(); i++) {
+      for (std::size_t i{}; i < connections.size(); i++) {
         if (connections[i].IsClosed()) {
           connections.erase(connections.begin() + i);
           continue;

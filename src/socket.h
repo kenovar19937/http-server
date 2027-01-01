@@ -37,7 +37,7 @@ class Socket {
 
   [[nodiscard]] static Socket MakeListener(std::string_view port);
 
-  [[nodiscard]] bool Send(std::string& message) const;
+  [[nodiscard]] std::size_t Send(std::string_view message) const;
 
   [[nodiscard]] std::optional<std::string> Receive() const;
 

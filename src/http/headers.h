@@ -49,7 +49,6 @@ class Headers {
     return letter;
   }
 
-  // сделать без std::tolower
   static bool IsSameName(std::string_view name1, std::string_view name2) {
     if (name1.size() != name2.size()) {
       return false;

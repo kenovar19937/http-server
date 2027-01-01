@@ -21,8 +21,8 @@ std::optional<http::Request> Connection::HandleRead() noexcept {
     }
 
   } catch (...) {  // доработать исключения
-    closed_ = true;
   }
+  closed_ = true;
   return std::nullopt;
 }
 
@@ -54,10 +54,16 @@ void Connection::HandleWrite() noexcept {
     return;
   }
   try {
-    closed_ = !socket_.Send(output_buffer_);
+    bytes_sent_ +=
+        socket_.Send(std::string_view{output_buffer_.substr(bytes_sent_)});
 
-    if (output_buffer_.empty() && close_after_reply_) {
-      closed_ = true;
+    if (output_buffer_.size() == bytes_sent_) {
+      output_buffer_.clear();
+      bytes_sent_ = 0;
+      
+      if (close_after_reply_) {
+        closed_ = true;
+      }
     }
   } catch (...) {  // доработать исключения
     closed_ = true;
@@ -65,14 +71,13 @@ void Connection::HandleWrite() noexcept {
 }
 
 // переделать
-void Connection::HandleResponse(const http::Response& response,
+void Connection::HandleResponse(http::Response response,
                                 bool close_after_reply) {
-  http::Response prepered = response;
   close_after_reply_ = close_after_reply;
   if (close_after_reply) {
-    prepered.headers.Add(http::Field{.name = "Connection", .value = "close"});
+    response.headers.Add(http::Field{.name = "Connection", .value = "close"});
   } else {
-    prepered.headers.Add(http::Field{.name = "Connection", .value = "open"});
+    response.headers.Add(http::Field{.name = "Connection", .value = "open"});
   }
-  output_buffer_ = SerializeResponse(prepered);
+  output_buffer_ = SerializeResponse(response);
 }
