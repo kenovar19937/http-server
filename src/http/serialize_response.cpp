@@ -1,12 +1,13 @@
 #include "serialize_response.h"
 
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace http {
 namespace {
 
-constexpr std::string_view VersionToString(Version version) {
+[[nodiscard]] std::string_view VersionToString(Version version) {
   switch (version) {
     case Version::k1_0:
       return "1.0";
@@ -15,9 +16,10 @@ constexpr std::string_view VersionToString(Version version) {
     case Version::kUnknown:
       return "Unknown";
   }
+  throw std::runtime_error("Unknown Version");
 }
 
-constexpr std::string_view StatusToString(StatusCode status_code) {
+[[nodiscard]] std::string_view StatusToString(StatusCode status_code) {
   switch (status_code) {
     case StatusCode::kOk:
       return "OK";
@@ -44,11 +46,13 @@ constexpr std::string_view StatusToString(StatusCode status_code) {
     case StatusCode::kUnknown:
       return "Unknown";
   }
+
+  throw std::runtime_error("Unknown StatusCode");
 }
 
 }  // namespace
 
-std::string SerializeResponse(const Response& response) {
+[[nodiscard]] std::string SerializeResponse(const Response& response) {
   std::string serialized_response{"HTTP/"};
   serialized_response += VersionToString(response.version);
   serialized_response += ' ';

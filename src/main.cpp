@@ -8,7 +8,7 @@
 #include "handle_request.h"
 #include "socket.h"
 
-//
+
 int main() {
   constexpr std::string kPort = "2000";
 
