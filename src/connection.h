@@ -13,11 +13,8 @@
 
 class Connection {
  public:
-  Connection(Socket&& socket, std::string&& addres)
+  Connection(Socket&& socket, std::string addres)
       : socket_{std::move(socket)}, addres_{std::move(addres)} {}
-
-  Connection(Socket&& socket, const std::string& addres)
-      : socket_{std::move(socket)}, addres_{addres} {}
 
   Connection(AcceptedConnection&& connection)
       : socket_{std::move(connection.socket)},
